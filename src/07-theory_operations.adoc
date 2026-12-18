@@ -746,13 +746,18 @@ Binding an interface and a TVM together goes through the following steps:
    hosting Supervisor Domain manager, through the
    `sbi_covh_add_tvm_interface_region()` `COVH` ABI.
 8. Before using the TDI, the TVM must
-   xref:tdi-acceptation[accept it into its TCB]. Moreover, the TVM must not use
-   the TDI until it can verify from the TSM that it’s been put in the TDISP
-   `RUN` state (step 12 below). To notify the TSM about its decision to accept
-   or reject the bound TDI, the TVM respectively call into the
-   `sbi_covg_start_interface()` or `sbi_covg_stop_interface()` `COVG` ABI.
-9. Upon acceptation of the TDI by the TVM, the TSM generates and sends a TDISP
-   `START_INTERFACE_REQUEST` message that includes the `LOCK_INTERFACE_RESPONSE`
+   xref:tdi-acceptation[accept it into its TCB]. To start verifying the bound
+   TDI, the TVM calls `sbi_covg_get_device_connection_transcript()` before any 
+   other COVG function it uses for verification. To notify the TSM about its 
+   decision to accept or reject the bound TDI, the TVM respectively calls into 
+   the `sbi_covg_start_interface()` or `sbi_covg_stop_interface()` `COVG` ABI.
+9. Upon acceptance of the TDI by the TVM, the TSM verifies that the TVM started
+   verifying the TDI and that the TDI has not been unbound since. This check 
+   and the transmission of the TDISP START_INTERFACE_REQUEST are atomic with 
+   respect to `sbi_covh_unbind_interface()` and `sbi_covh_bind_interface()` for 
+   the TDI. If the check fails, the TSM does not start the TDI and returns 
+   `SBI_ERR_INVALID_STATE`. Otherwise, the TSM generates and sends a 
+   TDISP START_INTERFACE_REQUEST message that includes the LOCK_INTERFACE_RESPONSE
    nonce received on step 5. The message is encapsulated into a vendor-defined
    SPDM request.
 10. The TSM receives the TDISP `START_INTERFACE_RESPONSE`. The TDI is now in the
@@ -900,9 +905,19 @@ into its TCB:
    mappings, in the TDISP reported order (i.e. BAR #N in the TVM address space
    will be mapped to the TDISP reported MMIO range #N).
 
-Once the TVM has verified the above security attributes, it lets the TSM know
-that it is ready to use the TDI, by calling into the
-`sbi_covg_start_interface()` `COVG` ABI.
+The hosting Supervisor Domain manager may unbind and bind the TDI again at any 
+time before the TDI is started, and the TVM is not notified. The TVM starts 
+verifying the TDI by calling `sbi_covg_get_device_connection_transcript()`, 
+and must not use data obtained before that call for verification. Calling 
+`sbi_covg_get_device_connection_transcript()` again restarts verification; 
+the TVM may do so at any time, e.g. to abandon a verification whose results 
+it does not accept. An unbind of the TDI ends any verification in progress.
+
+Once the TVM has verified the above security attributes, it lets the TSM know 
+that it is ready to use the TDI by calling into the `sbi_covg_start_interface()` 
+COVG ABI. If `sbi_covg_start_interface()` returns `SBI_ERR_INVALID_STATE`, the 
+TDI was unbound after the TVM started verification; the TVM may restart the 
+verification.
 
 .Device Interface Verification
 [source,mermaid]
@@ -1043,7 +1058,7 @@ Unbinding an interface from a TVM goes through the following steps:
 4. The DSM and TDI scrub the internal state of the interface in order to remove
    and clear all secrets and confidential data.
 5. The TSM receives the TDISP `STOP_INTERFACE_RESPONSE`. The TDI is now in the
-   `CONFIG_UNLOCKED` state.
+   `CONFIG_UNLOCKED` state. Any verification of the TDI started by the TVM ends.
 6. The TSM disables the C-IOMMU and the TVM G-stage mappings that were enabled
    upon xref:tdi-acceptation[acceptation of the TDI by TVM].
 7. Eventually, the hosting Supervisor Domain manager reclaims the TDI MMIO
