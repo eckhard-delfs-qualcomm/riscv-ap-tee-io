@@ -648,8 +648,8 @@ The possible error codes returned in `sbiret.error` are shown below.
 | Error code              | Description
 | SBI_SUCCESS             | The operation completed successfully.
 | SBI_ERR_ALREADY_STARTED | The device interface is already started.
-| SBI_ERR_FAILED          | The operation failed for unknown reasons.
 | SBI_ERR_INVALID_STATE   | The calling TVM did not start verifying the device interface, or the device interface was unbound after the TVM started verifying it.
+| SBI_ERR_FAILED          | The operation failed for unknown reasons.
 |===
 
 [#sbi_covg_stop_interface]
