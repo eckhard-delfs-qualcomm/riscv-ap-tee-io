@@ -260,6 +260,8 @@ from the following adversaries:
        any operation.
      - The TSM must not enable Trusted MMIO mappings for an assigned TDI until
        the TVM accepts it.
+     - The TSM does not start a TDI that was unbound after the TVM started 
+       verifying it.
 
 |===
 
