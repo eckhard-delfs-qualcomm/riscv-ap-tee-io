@@ -252,6 +252,9 @@ from the following adversaries:
     TVM. If either the TVM accepts the TDI as-is into its TCB, or the TDI is
     made operational before the TVM accepts it, the TDI can now access or tamper
     with the TVM confidential data on behalf of the host software component.
+    Similarly, after the TVM has verified a TDI, the VMM may unbind it, 
+    reconfigure it, and bind it again before the TVM accepts it. The TVM is 
+    not notified, so it would accept a TDI configuration it has not verified.
 
 5+^| **Mitigations**
 5+a| The `CoVE-IO-T004` threat can be addressed as follows:
@@ -260,7 +263,7 @@ from the following adversaries:
        any operation.
      - The TSM must not enable Trusted MMIO mappings for an assigned TDI until
        the TVM accepts it.
-     - The TSM does not start a TDI that was unbound after the TVM started 
+     - The TSM must not start a TDI that was unbound after the TVM started 
        verifying it.
 
 |===
