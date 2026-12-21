@@ -227,7 +227,7 @@ struct sbiret sbi_covh_unbind_interface(unsigned long tvm_id,
 Unbinds a device interface from a TVM.
 
 After this call completes successfully, the `device_id_interface` is 
-in TDISP `CONFIG_UNLOCKED` state, and any verification of the
+in the TDISP `CONFIG_UNLOCKED` state, and any verification of the
 device interface started by the TVM has ended.
 
 The possible error codes returned in `sbiret.error` are shown below.
@@ -551,10 +551,8 @@ struct sbiret sbi_covg_get_interface_state(unsigned long device_if_id);
 Gets the TDISP state for the device interface.
 
 The TVM calls this function to verify that a bound device interface is 
-in the TDISP CONFIG_LOCKED state before verifying it, or in the TDISP 
-RUN state after starting it. If device_if_id is bound to the calling 
-TVM and is in the TDISP CONFIG_LOCKED state, a successful call starts,
-or restarts, verification of device_if_id by the calling TVM.
+in the TDISP CONFIG_LOCKED state before before accepting it, or in the
+TDISP RUN state after starting it.
 
 Returns the interface state through `sbiret.value`.
 
