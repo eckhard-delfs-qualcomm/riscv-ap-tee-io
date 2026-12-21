@@ -747,7 +747,7 @@ Binding an interface and a TVM together goes through the following steps:
    `sbi_covh_add_tvm_interface_region()` `COVH` ABI.
 8. Before using the TDI, the TVM must
    xref:tdi-acceptation[accept it into its TCB]. To start verifying the bound
-   TDI, the TVM calls `sbi_covg_get_interface_state()` before any 
+   TDI, the TVM calls `sbi_covg_get_device_link()` before any 
    other COVG function it uses for verification. To notify the TSM about its 
    decision to accept or reject the bound TDI, the TVM respectively calls into 
    the `sbi_covg_start_interface()` or `sbi_covg_stop_interface()` `COVG` ABI.
@@ -857,8 +857,7 @@ into its TCB:
    `CONFIG_LOCKED` state. The transition from TDISP `CONFIG_UNLOCKED` to
    `CONFIG_LOCKED` is triggered by the hosting Supervisor Domain manager through
    the `COVH` ABI. The TVM queries the TSM for the TDI state through the 
-   `sbi_covg_get_interface_state()` `COVG` ABI before verifying any other 
-   attribute. A TVM must not accept a TDI
+   `sbi_covg_get_interface_state()` `COVG` ABI. A TVM must not accept a TDI
    if it’s in any other TDISP state than `CONFIG_LOCKED`.
 5. **Device trustworthiness**: Verifying that the TDI is in an immutable state
    across a secured SPDM and physical link is mandatory but not sufficient. The
@@ -909,7 +908,7 @@ into its TCB:
 The TVM cannot determine whether the TDI was unbound and bound again after it 
 started verifying the TDI, and therefore relies on the TSM to reject the start 
 of such a TDI. The TVM starts verifying the TDI by calling 
-`sbi_covg_get_interface_state()`, and must not use data obtained before that 
+`sbi_covg_get_device_link()`, and must not use data obtained before that 
 call for verification. Calling `sbi_covg_get_interface_state()` again restarts 
 verification; the TVM may do so at any time, e.g. to abandon a verification 
 whose results it does not accept.
@@ -935,11 +934,6 @@ participant TVM
 
 VMM ->> TSM: [COVH] sbi_covh_run_vcpu()
 
-note over TVM,TSM: Verify Device Interface State (TDISP CONFIG_LOCKED)
-    TVM ->> TSM: [COVG] sbi_covg_get_interface_state()
-    TSM ->> TVM: [COVG] sbi_covg_get_interface_state()
-    TVM ->> TVM: Check that the interface state is CONFIG_LOCKED
-
 note over TVM,TSM: Verify Device Link (Secured SPDM and IDE keys)
     TVM ->> TSM: [COVG] sbi_covg_get_device_link()
     TSM ->> TVM: [COVG] sbi_covg_get_device_link()
@@ -962,6 +956,11 @@ note over TVM,TSM: Verify Device Identity
     TVM ->> TSM: [COVG] sbi_covg_get_device_certificate()
     TSM ->> TVM: [COVG] sbi_covg_get_device_certificate()
     TVM ->> TVM: Verify the returned device certificate chain
+
+note over TVM,TSM: Verify Device Interface State (TDISP CONFIG_LOCKED)
+    TVM ->> TSM: [COVG] sbi_covg_get_interface_state()
+    TSM ->> TVM: [COVG] sbi_covg_get_interface_state()
+    TVM ->> TVM: Check that the interface state is CONFIG_LOCKED
 
 note over TVM,DSM: Challenge Device
     TVM ->> TSM: [COVG] sbi_covg_get_device_measurement()
