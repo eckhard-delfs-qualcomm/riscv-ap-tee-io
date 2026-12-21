@@ -952,15 +952,15 @@ note over TVM,TSM: Verify TDISP and SPDM Configuration
     TSM ->> TVM: [COVG] sbi_covg_get_interface_report()
     TVM ->> TVM: Verify that the TDISP and SPDM configuration comply with the TVM policy
 
-note over TVM,TSM: Verify Device Identity
-    TVM ->> TSM: [COVG] sbi_covg_get_device_certificate()
-    TSM ->> TVM: [COVG] sbi_covg_get_device_certificate()
-    TVM ->> TVM: Verify the returned device certificate chain
-
 note over TVM,TSM: Verify Device Interface State (TDISP CONFIG_LOCKED)
     TVM ->> TSM: [COVG] sbi_covg_get_interface_state()
     TSM ->> TVM: [COVG] sbi_covg_get_interface_state()
     TVM ->> TVM: Check that the interface state is CONFIG_LOCKED
+
+note over TVM,TSM: Verify Device Identity
+    TVM ->> TSM: [COVG] sbi_covg_get_device_certificate()
+    TSM ->> TVM: [COVG] sbi_covg_get_device_certificate()
+    TVM ->> TVM: Verify the returned device certificate chain
 
 note over TVM,DSM: Challenge Device
     TVM ->> TSM: [COVG] sbi_covg_get_device_measurement()
