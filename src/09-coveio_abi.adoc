@@ -384,9 +384,7 @@ struct sbiret sbi_covg_get_device_connection_transcript(unsigned long device_if_
 -----
 
 Get a specific element from the device connection transcript, or the whole
-transcript. If `device_if_id` is bound to the calling TVM, a successful call 
-starts, or restarts, verification of `device_if_id` by the calling TVM.
-
+transcript. 
 The `transcript_element_id` specifies which part of the device connection
 transcript the TVM is requesting. It must be one of the following values:
 
@@ -552,8 +550,11 @@ struct sbiret sbi_covg_get_interface_state(unsigned long device_if_id);
 
 Gets the TDISP state for the device interface.
 
-The TVM calls this function to verify that a bound device interface is in the
-TDISP `RUN` state.
+The TVM calls this function to verify that a bound device interface is 
+in the TDISP CONFIG_LOCKED state before verifying it, or in the TDISP 
+RUN state after starting it. If device_if_id is bound to the calling 
+TVM and is in the TDISP CONFIG_LOCKED state, a successful call starts,
+or restarts, verification of device_if_id by the calling TVM.
 
 Returns the interface state through `sbiret.value`.
 
