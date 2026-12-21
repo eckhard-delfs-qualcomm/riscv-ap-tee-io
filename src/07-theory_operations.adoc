@@ -912,8 +912,7 @@ of such a TDI. The TVM starts verifying the TDI by calling
 `sbi_covg_get_interface_state()`, and must not use data obtained before that 
 call for verification. Calling `sbi_covg_get_interface_state()` again restarts 
 verification; the TVM may do so at any time, e.g. to abandon a verification 
-whose results it does not accept. An unbind of the TDI ends any verification 
-in progress.
+whose results it does not accept.
 
 Once the TVM has verified the above security attributes, it lets the TSM know 
 that it is ready to use the TDI by calling into the `sbi_covg_start_interface()` 
