@@ -909,7 +909,7 @@ The TVM cannot determine whether the TDI was unbound and bound again after it
 started verifying the TDI, and therefore relies on the TSM to reject the start 
 of such a TDI. The TVM starts verifying the TDI by calling 
 `sbi_covg_get_device_link()`, and must not use data obtained before that 
-call for verification. Calling `sbi_covg_get_interface_state()` again restarts 
+call for verification. Calling `sbi_covg_get_device_link()` again restarts 
 verification; the TVM may do so at any time, e.g. to abandon a verification 
 whose results it does not accept.
 
