@@ -347,9 +347,7 @@ struct sbiret sbi_covg_get_device_link(unsigned long device_if_id);
 -----
 
 Gets the status of the link between the physical device hosting `device_if_id`
-and the TVM. This covers both the SPDM and IDE links. If device_if_id is bound 
-to the calling TVM and has not been started, a successful call starts, or 
-restarts, verification of device_if_id by the calling TVM.
+and the TVM. This covers both the SPDM and IDE links.
 
 Returns a link status bitmap through `sbiret.value`.
 
