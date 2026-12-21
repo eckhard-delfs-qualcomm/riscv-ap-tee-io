@@ -905,9 +905,10 @@ into its TCB:
    mappings, in the TDISP reported order (i.e. BAR #N in the TVM address space
    will be mapped to the TDISP reported MMIO range #N).
 
-The hosting Supervisor Domain manager may unbind and bind the TDI again at any 
-time before the TDI is started, and the TVM is not notified. The TVM starts 
-verifying the TDI by calling `sbi_covg_get_device_connection_transcript()`, 
+The TVM cannot determine whether the TDI was unbound and bound again after it 
+started verifying the TDI, and therefore relies on the TSM to reject the start 
+of such a TDI. The TVM starts verifying the TDI by calling 
+`sbi_covg_get_device_connection_transcript()`, 
 and must not use data obtained before that call for verification. Calling 
 `sbi_covg_get_device_connection_transcript()` again restarts verification; 
 the TVM may do so at any time, e.g. to abandon a verification whose results 
